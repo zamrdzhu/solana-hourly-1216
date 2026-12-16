@@ -12,10 +12,11 @@
 //   * Absolute filter: a symbol is only bought when its own 12h return clears
 //     +0.4% and its score is positive. In a falling tape the book goes flat
 //     instead of averaging into buy-and-hold losses.
-//   * Hold the top 3 qualifiers at 24% of equity each (under the 25% weight
-//     cap). When breadth is strong (>=6 of 7 symbols up over 12h and the
-//     median 12h return above +1.5%) a fourth name is added, so a broad rally
-//     is met with ~96% exposure rather than lagging buy-and-hold in cash.
+//   * Hold the top 2 qualifiers at 24% of equity each (under the 25% weight
+//     cap). Breadth scales exposure up: 3 names when at least 5 of 7 symbols
+//     are up over 12h with a positive median, 4 names (~96% exposure) when
+//     breadth is strong (>=6 of 7 up, median 12h return above +1.5%), so a
+//     broad rally is not met lagging buy-and-hold in cash.
 //   * Rebalance every 12 bars; between rebalances only risk exits trade:
 //     a -5% hard stop from entry cost, and a -4% trailing stop once a position
 //     has been up at least +3%. Hysteresis keeps a held name ranked 4th.
@@ -31,7 +32,7 @@
 import { createInterface } from "node:readline";
 
 const REBALANCE_EVERY = 12;
-const TOP_K = 3;
+const TOP_K = 2;
 const TOP_K_STRONG = 4;
 const TARGET_WEIGHT = 0.24;
 const ABS_MIN_12H = 0.004;
@@ -198,7 +199,10 @@ class Bot {
     const r12 = new Map(this.symbols.map((s) => [s, this.ret(s, 12)]));
     const breadth = this.symbols.filter((s) => r12.get(s)! > 0).length;
     const medianR12 = [...r12.values()].sort((a, b) => a - b)[Math.floor(r12.size / 2)];
-    const topK = breadth >= BREADTH_STRONG && medianR12 > MEDIAN_STRONG ? TOP_K_STRONG : TOP_K;
+    const topK =
+      breadth >= BREADTH_STRONG && medianR12 > MEDIAN_STRONG ? TOP_K_STRONG
+      : breadth >= 5 && medianR12 > 0.005 ? 3
+      : TOP_K;
 
     const targets = new Map<string, number>();
     for (const sym of ranked) {

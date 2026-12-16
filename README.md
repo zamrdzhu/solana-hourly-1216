@@ -18,9 +18,10 @@ against a buy-and-hold baseline.
 - Absolute filter: only symbols with a 12h return above +0.4% and a positive
   score can be bought, so in a falling tape the book sits in cash instead of
   mirroring buy-and-hold losses.
-- The top 3 qualifiers are held at 24% of equity each (under the 25% weight
-  cap); when breadth is strong (at least 6 of 7 symbols up over 12h, median
-  12h return above +1.5%) a fourth name is added for near-full exposure.
+- The top 2 qualifiers are held at 24% of equity each (under the 25% weight
+  cap). Breadth scales exposure up: 3 names when at least 5 of 7 symbols are
+  up over 12h with a positive median return, and 4 names for near-full
+  exposure when breadth is strong (at least 6 of 7 up, median above +1.5%).
 - Rotation happens every 12 bars, with hysteresis for a held name ranked
   just outside the cut. Between rotations only risk exits trade: a -5% hard
   stop from entry and a -4% trailing stop armed after +3%.
