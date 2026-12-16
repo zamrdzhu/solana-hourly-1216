@@ -34,12 +34,12 @@ against a buy-and-hold baseline.
 ## Run it
 
 ```sh
-python3 main.py
+node main.ts
 ```
 
 The bot speaks the bars-replay line protocol on stdin/stdout: it reads the
 `hello`, `batch` and `done` messages the harness sends and answers each batch
-with one reply line of orders. It uses only the Python standard library, reads
+with one reply line of orders. It runs on Node 22 with no dependencies, reads
 no clock, network or environment, and is fully deterministic.
 
 ---
